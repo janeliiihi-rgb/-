@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>好胃口＆理財全能管家</title>
+  <style>
+    :root {
+      --bg: #0B192C;
+      --card: #132642;
+      --card-light: #1B3358;
+      --accent: #FACC15;
+      --accent-dark: #CA8A04;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --green: #22C55E;
+      --red: #EF4444;
+      --blue: #38BDF8;
+      --border: rgba(250, 204, 21, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; line-height: 1.5; }
+    header { position: sticky; top: 0; z-index: 20; background: rgba(11, 25, 44, 0.95); backdrop-filter: blur(8px); padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 1.1rem; color: var(--accent); display: flex; align-items: center; gap: 6px; }
+    .badge-local { font-size: 0.72rem; background: rgba(34, 197, 94, 0.15); color: var(--green); padding: 4px 8px; border-radius: 99px; border: 1px solid rgba(34, 197, 94, 0.3); }
+    .container { max-width: 600px; margin: 0 auto; padding: 14px; }
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .card-title { font-size: 0.95rem; font-weight: 700; color: var(--accent); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .stat-box { background: var(--card-light); padding: 10px; border-radius: 10px; text-align: center; }
+    .stat-label { font-size: 0.72rem; color: var(--muted); }
+    .stat-val { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+    .val-diet { color: var(--accent); }
+    .val-shop { color: #FB923C; }
+    .val-inv { color: var(--green); }
+    .nutrient-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .nut-pill { background: var(--card-light); border: 1px solid transparent; padding: 8px 6px; border-radius: 8px; text-align: center; font-size: 0.78rem; color: var(--muted); cursor: pointer; transition: 0.2s; }
+    .nut-pill.done { background: rgba(250, 204, 21, 0.15); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+    input, select, textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 10px; padding: 10px 12px; font-size: 0.92rem; margin-top: 4px; margin-bottom: 10px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    label { font-size: 0.82rem; color: var(--muted); display: block; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: 0.2s; }
+    .btn-primary { background: var(--accent); color: #0B192C; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-outline { background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: 8px 12px; font-size: 0.82rem; width: auto; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; border: none; cursor: pointer; }
+    .type-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .type-tab { flex: 1; padding: 8px 4px; text-align: center; background: var(--card-light); color: var(--muted); border-radius: 8px; font-size: 0.8rem; cursor: pointer; border: 1px solid transparent; }
+    .type-tab.active { background: var(--accent); color: #0B192C; font-weight: 700; }
+    .split-box { background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+    .split-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .list-item { background: var(--card-light); padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .list-meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .tag { display: inline-block; font-size: 0.7rem; padding: 2px 6px; border-radius: 6px; margin-right: 4px; }
+    .tag-green { background: rgba(34, 197, 94, 0.2); color: #4ADE80; }
+    .tag-yellow { background: rgba(250, 204, 21, 0.2); color: var(--accent); }
+    .tag-red { background: rgba(239, 68, 68, 0.2); color: #F87171; }
+    .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #081221; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 12px; z-index: 30; }
+    .nav-btn { background: none; border: none; color: var(--muted); font-size: 0.7rem; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .nav-btn.active { color: var(--accent); font-weight: 700; }
+    .nav-icon { font-size: 1.25rem; }
+    .progress-bar { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-top: 6px; display: flex; }
+    .thumb-img { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; }
+    .del-btn { background: none; border: none; color: #F87171; font-size: 0.85rem; cursor: pointer; padding: 4px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>💛 好胃口＆理財管家</h1>
+  <span class="badge-local">🔒 100% 本機儲存</span>
+</header>
+
+<div class="container">
+
+  <!-- 1. 首頁總覽 -->
+  <div id="page-home" class="tab-page active">
+    <div class="card">
+      <div class="card-title">
+        <span>💰 本月資金分流（不含代墊款）</span>
+        <span id="month-label" style="font-size:0.78rem; color:var(--muted);"></span>
+      </div>
+      <div class="grid-3">
+        <div class="stat-box">
+          <div class="stat-label">🍱 飲食健康</div>
+          <div class="stat-val val-diet" id="sum-diet">$0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">🛍️ 日常購物</div>
+          <div class="stat-val val-shop" id="sum-shop">$0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">📈 累計投資</div>
+          <div class="stat-val val-inv" id="sum-inv">$0</div>
+        </div>
+      </div>
+      <div style="margin-top:10px; font-size:0.8rem; color:var(--muted); display:flex; justify-content:space-between;">
+        <span>本月總花費：<strong id="sum-total-spend" style="color:var(--text);">$0</strong></span>
+        <span>投資率：<strong id="inv-rate" style="color:var(--green);">0%</strong></span>
+      </div>
+      <div class="progress-bar">
+        <div id="bar-diet" style="background:var(--accent); width:0%"></div>
+        <div id="bar-shop" style="background:#FB923C; width:0%"></div>
+        <div id="bar-inv" style="background:var(--green); width:0%"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🥗 今日六大營養素達成度</span>
+        <span style="font-size:0.75rem; color:var(--muted);">點擊手動打卡</span>
+      </div>
+      <div class="nutrient-grid" id="home-nutrients"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>📋 今日總結</span>
+        <button class="btn btn-outline" onclick="copyDailySummary()">複製總結</button>
+      </div>
+      <div id="daily-summary-text" style="font-size:0.85rem; color:#CBD5E1; white-space:pre-line;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🕒 最近紀錄</span></div>
+      <div id="recent-list"></div>
+    </div>
+  </div>
+
+  <!-- 2. 記一筆（含代墊分帳） -->
+  <div id="page-add" class="tab-page">
+    <div class="card">
+      <div class="card-title"><span>✏️ 新增紀錄</span></div>
+      <div class="type-tabs">
+        <div class="type-tab active" onclick="setAddType('diet', this)">🍱 飲食</div>
+        <div class="type-tab" onclick="setAddType('shop', this)">🛍️ 購物</div>
+        <div class="type-tab" onclick="setAddType('inv', this)">📈 投資</div>
+        <div class="type-tab" onclick="setAddType('body', this)">🏃 運動體重</div>
+      </div>
+
+      <form id="add-form" onsubmit="saveRecord(event)">
+        <div id="money-fields">
+          <label>項目名稱</label>
+          <input type="text" id="rec-name" placeholder="例如：白飯＋舒肥雞胸便當、0050定期定額" required />
+
+          <label>刷卡 / 支付總額 (NT$)</label>
+          <input type="number" id="rec-amount" placeholder="輸入金額" oninput="calcSplit()" required />
+
+          <!-- 代墊分帳開關 -->
+          <div class="split-box" id="split-section">
+            <div class="split-row">
+              <label style="color:#38BDF8; font-weight:700; margin:0;">🤝 幫朋友代墊 / 分帳抵銷</label>
+              <input type="checkbox" id="is-split" style="width:auto; margin:0;" onchange="toggleSplit()" />
+            </div>
+            <div id="split-detail" style="display:none; margin-top:8px;">
+              <div style="display:flex; gap:6px; margin-bottom:8px;">
+                <button type="button" class="btn-sm" style="background:var(--card); color:var(--text);" onclick="quickSplit(2)">2人平分</button>
+                <button type="button" class="btn-sm" style="background:var(--card); color:var(--text);" onclick="quickSplit(3)">3人平分</button>
+                <button type="button" class="btn-sm" style="background:var(--card); color:var(--text);" onclick="quickSplit(4)">4人平分</button>
+              </div>
+              <label>朋友轉給你的代墊金額 (NT$)</label>
+              <input type="number" id="split-other" placeholder="例如：1800" oninput="calcSplit()" />
+              <div style="font-size:0.85rem; color:var(--accent);">實際算入你的花費：<strong id="net-amount">$0</strong></div>
+            </div>
+          </div>
+
+          <div id="diet-extra">
+            <label>餐後腸胃狀態</label>
+            <select id="rec-gut">
+              <option value="舒服">🟢 舒服、無脹氣</option>
+              <option value="微脹">🟡 微脹 / 打嗝</option>
+              <option value="不適">🔴 脹氣 / 火燒心</option>
+            </select>
+
+            <label>這餐包含的營養素（可複選）</label>
+            <div class="nutrient-grid" id="form-nutrients" style="margin-bottom:10px;"></div>
+
+            <label>📸 拍照記錄 / 台灣行情比價（選填）</label>
+            <input type="file" id="rec-photo" accept="image/*" onchange="previewPhoto(event)" />
+            <div id="price-verdict" style="font-size:0.82rem; color:var(--accent); margin-bottom:8px;"></div>
+          </div>
+        </div>
+
+        <div id="body-fields" style="display:none;">
+          <label>今日體重 (kg)</label>
+          <input type="number" step="0.1" id="body-weight" placeholder="例如：55.2" />
+          <label>運動項目與時間</label>
+          <input type="text" id="body-workout" placeholder="例如：飯後散步 20 分鐘 / 重訓 40 分鐘" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">💾 儲存這筆紀錄</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. 批次貼上帳單 -->
+  <div id="page-batch" class="tab-page">
+    <div class="card">
+      <div class="card-title">
+        <span>📋 行動支付 / 帳單一鍵批次匯入</span>
+        <button class="btn btn-outline" onclick="loadSampleBatch()">載入範例</button>
+      </div>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">
+        直接複製信用卡帳單或 LINE Pay 明細貼進來（每行一筆，格式如「店名 金額」），系統會自動分類並排除「轉帳/分帳/退款」。
+      </p>
+      <textarea id="batch-input" rows="6" placeholder="7-11 雞胸肉便當 125&#10;星巴克 中深焙美式 115&#10;蝦皮購物 390&#10;0050 定期定額 5000&#10;王小明轉帳分帳 +1800"></textarea>
+      <button class="btn btn-primary" onclick="parseBatch()">🔍 自動辨識分類</button>
+    </div>
+    <div class="card" id="batch-preview-card" style="display:none;">
+      <div class="card-title"><span>辨識結果確認</span></div>
+      <div id="batch-preview-list"></div>
+      <button class="btn btn-primary" style="margin-top:10px;" onclick="confirmBatchImport()">✅ 一鍵全部入帳</button>
+    </div>
+  </div>
+
+  <!-- 4. 食材庫與推薦 -->
+  <div id="page-food" class="tab-page">
+    <div class="card">
+      <div class="card-title"><span>🔍 易脹氣體質・台灣外食查詢庫</span></div>
+      <input type="text" id="food-search" placeholder="搜尋食材（如：白菜、牛奶、黑咖啡、便當）" oninput="renderFoodDB()" />
+      <div id="food-list"></div>
+    </div>
+  </div>
+
+  <!-- 5. 月報與備份 -->
+  <div id="page-report" class="tab-page">
+    <div class="card">
+      <div class="card-title"><span>⚖️ 體重與運動紀錄</span></div>
+      <div id="body-log-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🔒 本機資料備份與還原</span></div>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
+        所有資料皆存在你的手機瀏覽器裡。換手機或清除快取前，請按匯出存檔。
+      </p>
+      <div class="grid-2">
+        <button class="btn btn-primary" onclick="exportBackup()">📤 匯出備份檔</button>
+        <button class="btn btn-outline" style="width:100%;" onclick="document.getElementById('import-file').click()">📥 匯入還原</button>
+      </div>
+      <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+    </div>
+  </div>
+
+</div>
+
+<nav class="nav-bar">
+  <button class="nav-btn active" onclick="switchTab('home', this)"><span class="nav-icon">🏠</span>總覽</button>
+  <button class="nav-btn" onclick="switchTab('add', this)"><span class="nav-icon">➕</span>記一筆</button>
+  <button class="nav-btn" onclick="switchTab('batch', this)"><span class="nav-icon">📋</span>批次貼上</button>
+  <button class="nav-btn" onclick="switchTab('food', this)"><span class="nav-icon">🔍</span>食材庫</button>
+  <button class="nav-btn" onclick="switchTab('report', this)"><span class="nav-icon">📊</span>月報備份</button>
+</nav>
+
+<script>
+  const NUTRIENTS = ['全穀雜糧', '豆魚蛋肉', '蔬菜類', '水果類', '乳品類', '油脂堅果'];
+  const FOOD_DB = [
+    { name: '白飯 / 壽司飯', level: 'green', note: '最好消化，飲控優先選白飯取代地瓜糙米。' },
+    { name: '舒肥雞胸 / 清蒸魚 / 蒸蛋', level: 'green', note: '低脂高蛋白，不易造成胃排空延遲。' },
+    { name: '菠菜 / 地瓜葉 / A菜 / 冬瓜', level: 'green', note: '嫩葉菜與瓜類低產氣，健康便當首選配菜。' },
+    { name: '奇異果 / 木瓜', level: 'green', note: '自帶天然消化酵素，餐後吃助排空。' },
+    { name: '無糖杏仁奶 / 零乳糖鮮乳', level: 'green', note: '拿鐵完美替代品，無乳糖不脹氣。' },
+    { name: '無糖希臘優格 / 起司片', level: 'green', note: '發酵後乳糖極低，補鈣首選。' },
+    { name: '中深焙熱美式（餐後喝）', level: 'yellow', note: '墊胃後小口喝安全；避免空腹灌冰美式。' },
+    { name: '燕麥奶（中杯以內）', level: 'yellow', note: '碳水偏高，少量可，大杯偶爾微脹。' },
+    { name: '大白菜 / 高麗菜 / 花椰菜', level: 'red', note: '十字花科高寡糖粗纖維，極易發酵產氣！' },
+    { name: '純鮮奶 / 拿鐵 / 濃縮乳清', level: 'red', note: '乳糖不耐大魔王，30分鐘內易脹氣放屁。' },
+    { name: '地瓜 / 糙米 / 紫米 / 豆漿', level: 'red', note: '飲控常見但對易脹氣體質極不友善。' },
+    { name: '羊肉爐 / 麻花卷 / 油炸物', level: 'red', note: '高油高糖導致胃排空大塞車與火燒心。' }
+  ];
+
+  let state = JSON.parse(localStorage.getItem('gut_wealth_app_v1')) || {
+    records: [],
+    bodyLogs: [],
+    dailyNutrients: {}
+  };
+  let currentAddType = 'diet';
+  let selectedFormNutrients = [];
+  let tempPhotoData = '';
+  let parsedBatchItems = [];
+
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  function monthStr() { return new Date().toISOString().slice(0, 7); }
+  function saveState() { localStorage.setItem('gut_wealth_app_v1', JSON.stringify(state)); }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderAll();
+  }
+
+  function setAddType(type, el) {
+    currentAddType = type;
+    document.querySelectorAll('.type-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    const isBody = type === 'body';
+    document.getElementById('money-fields').style.display = isBody ? 'none' : 'block';
+    document.getElementById('body-fields').style.display = isBody ? 'block' : 'none';
+    document.getElementById('diet-extra').style.display = type === 'diet' ? 'block' : 'none';
+    document.getElementById('split-section').style.display = type === 'inv' ? 'none' : 'block';
+    document.getElementById('rec-name').required = !isBody;
+    document.getElementById('rec-amount').required = !isBody;
+  }
+
+  function toggleSplit() {
+    const on = document.getElementById('is-split').checked;
+    document.getElementById('split-detail').style.display = on ? 'block' : 'none';
+    calcSplit();
+  }
+
+  function quickSplit(n) {
+    const total = Number(document.getElementById('rec-amount').value) || 0;
+    const mine = Math.round(total / n);
+    document.getElementById('split-other').value = total - mine;
+    calcSplit();
+  }
+
+  function calcSplit() {
+    const total = Number(document.getElementById('rec-amount').value) || 0;
+    const on = document.getElementById('is-split').checked;
+    const other = on ? (Number(document.getElementById('split-other').value) || 0) : 0;
+    const net = Math.max(0, total - other);
+    document.getElementById('net-amount').innerText = '$' + net.toLocaleString();
+    if (currentAddType === 'diet' && total > 0) {
+      let msg = total <= 110 ? '🟢 2026 台灣行情比價：超划算！' : total <= 165 ? '🟡 2026 台灣行情比價：合理健康餐行情' : '🔴 2026 台灣行情比價：偏貴（聚餐或高單價）';
+      document.getElementById('price-verdict').innerText = msg;
+    }
+  }
+
+  function previewPhoto(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const scale = 160 / img.width;
+        canvas.width = 160; canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        tempPhotoData = canvas.toDataURL('image/jpeg', 0.65);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function saveRecord(e) {
+    e.preventDefault();
+    const date = todayStr();
+    if (currentAddType === 'body') {
+      const w = document.getElementById('body-weight').value;
+      const wk = document.getElementById('body-workout').value;
+      if (!w && !wk) return alert('請至少填寫體重或運動項目');
+      state.bodyLogs.unshift({ id: Date.now(), date, weight: w, workout: wk });
+      document.getElementById('body-weight').value = '';
+      document.getElementById('body-workout').value = '';
+    } else {
+      const name = document.getElementById('rec-name').value.trim();
+      const total = Number(document.getElementById('rec-amount').value) || 0;
+      const isSplit = document.getElementById('is-split').checked && currentAddType !== 'inv';
+      const other = isSplit ? (Number(document.getElementById('split-other').value) || 0) : 0;
+      const net = Math.max(0, total - other);
+      const gut = currentAddType === 'diet' ? document.getElementById('rec-gut').value : '';
+      state.records.unshift({
+        id: Date.now(), date, type: currentAddType, name, amount: net,
+        splitOther: other, gut, photo: tempPhotoData
+      });
+      if (currentAddType === 'diet' && selectedFormNutrients.length) {
+        const cur = state.dailyNutrients[date] || [];
+        state.dailyNutrients[date] = [...new Set([...cur, ...selectedFormNutrients])];
+      }
+      document.getElementById('add-form').reset();
+      document.getElementById('split-detail').style.display = 'none';
+      document.getElementById('price-verdict').innerText = '';
+      selectedFormNutrients = [];
+      tempPhotoData = '';
+    }
+    saveState();
+    alert('✅ 已儲存到本機帳本！');
+    switchTab('home', document.querySelectorAll('.nav-btn')[0]);
+  }
+
+  function toggleHomeNutrient(n) {
+    const d = todayStr();
+    const cur = state.dailyNutrients[d] || [];
+    state.dailyNutrients[d] = cur.includes(n) ? cur.filter(x => x !== n) : [...cur, n];
+    saveState();
+    renderAll();
+  }
+
+  function toggleFormNutrient(n) {
+    selectedFormNutrients = selectedFormNutrients.includes(n)
+      ? selectedFormNutrients.filter(x => x !== n)
+      : [...selectedFormNutrients, n];
+    renderFormNutrients();
+  }
+
+  function renderFormNutrients() {
+    document.getElementById('form-nutrients').innerHTML = NUTRIENTS.map(n =>
+      `<div class="nut-pill ${selectedFormNutrients.includes(n) ? 'done' : ''}" onclick="toggleFormNutrient('${n}')">${n}</div>`
+    ).join('');
+  }
+
+  function loadSampleBatch() {
+    document.getElementById('batch-input').value =
+      "7-11 舒肥雞胸白飯便當 129\n路易莎 中深焙熱美式 65\n蝦皮購物 日用品 420\n0050 定期定額 5000\n朋友轉帳羊肉爐分帳 +1800";
+  }
+
+  function parseBatch() {
+    const lines = document.getElementById('batch-input').value.split('\n').map(l => l.trim()).filter(Boolean);
+    parsedBatchItems = lines.map((line, idx) => {
+      const m = line.match(/([+-]?\d+(?:,\d+)*)\s*$/);
+      const rawNum = m ? Number(m[1].replace(/,/g, '')) : 0;
+      const name = m ? line.slice(0, m.index).trim() : line;
+      let type = 'shop';
+      let skip = false;
+      if (/轉帳|分帳|退款|回饋|\+/.test(line)) { skip = true; type = 'skip'; }
+      else if (/ETF|0050|006208|定期定額|美股|投資|台積電/.test(name)) type = 'inv';
+      else if (/便當|餐|咖啡|7-11|全家|星巴克|路易莎|麥當勞|雞胸|飲料|食|茶/.test(name)) type = 'diet';
+      return { id: idx, name: name || '未命名消費', amount: Math.abs(rawNum), type, skip };
+    });
+    const card = document.getElementById('batch-preview-card');
+    card.style.display = 'block';
+    document.getElementById('batch-preview-list').innerHTML = parsedBatchItems.map((it, i) => `
+      <div class="list-item">
+        <div>
+          <div style="font-size:0.88rem; ${it.skip ? 'text-decoration:line-through;color:var(--muted);' : ''}">${it.name}</div>
+          <div class="list-meta">$${it.amount.toLocaleString()} ${it.skip ? '（自動排除分帳/轉入）' : ''}</div>
+        </div>
+        <select style="width:auto; margin:0; padding:4px 8px; font-size:0.78rem;" onchange="updateBatchType(${i}, this.value)">
+          <option value="diet" ${it.type==='diet'?'selected':''}>🍱 飲食</option>
+          <option value="shop" ${it.type==='shop'?'selected':''}>🛍️ 購物</option>
+          <option value="inv" ${it.type==='inv'?'selected':''}>📈 投資</option>
+          <option value="skip" ${it.skip?'selected':''}>🚫 排除</option>
+        </select>
+      </div>
+    `).join('');
+  }
+
+  function updateBatchType(i, val) {
+    parsedBatchItems[i].type = val;
+    parsedBatchItems[i].skip = (val === 'skip');
+  }
+
+  function confirmBatchImport() {
+    const valid = parsedBatchItems.filter(it => !it.skip && it.amount > 0);
+    const d = todayStr();
+    valid.forEach(it => {
+      state.records.unshift({ id: Date.now() + Math.random(), date: d, type: it.type, name: it.name, amount: it.amount, splitOther: 0, gut: '', photo: '' });
+    });
+    saveState();
+    document.getElementById('batch-input').value = '';
+    document.getElementById('batch-preview-card').style.display = 'none';
+    alert(`✅ 已成功匯入 ${valid.length} 筆明細！`);
+    switchTab('home', document.querySelectorAll('.nav-btn')[0]);
+  }
+
+  function deleteRec(id) {
+    if (!confirm('確定要刪除這筆紀錄嗎？')) return;
+    state.records = state.records.filter(r => r.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  function renderFoodDB() {
+    const q = (document.getElementById('food-search').value || '').trim();
+    const list = FOOD_DB.filter(f => !q || f.name.includes(q) || f.note.includes(q));
+    document.getElementById('food-list').innerHTML = list.map(f => {
+      const cls = f.level === 'green' ? 'tag-green' : f.level === 'yellow' ? 'tag-yellow' : 'tag-red';
+      const lbl = f.level === 'green' ? '🟢 安心吃' : f.level === 'yellow' ? '🟡 適量注意' : '🔴 易脹氣地雷';
+      return `<div class="list-item" style="display:block;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>${f.name}</strong><span class="tag ${cls}">${lbl}</span>
+        </div>
+        <div class="list-meta">${f.note}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function copyDailySummary() {
+    const txt = document.getElementById('daily-summary-text').innerText;
+    navigator.clipboard.writeText(txt).then(() => alert('📋 已複製今日總結！'));
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `gut_wealth_backup_${todayStr()}.json`;
+    a.click();
+  }
+
+  function importBackup(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        state = JSON.parse(ev.target.result);
+        saveState();
+        renderAll();
+        alert('✅ 備份還原成功！');
+      } catch { alert('❌ 檔案格式錯誤'); }
+    };
+    reader.readAsText(file);
+  }
+
+  function renderAll() {
+    const m = monthStr(), d = todayStr();
+    document.getElementById('month-label').innerText = m;
+    let diet = 0, shop = 0, inv = 0;
+    state.records.filter(r => r.date.startsWith(m)).forEach(r => {
+      if (r.type === 'diet') diet += r.amount;
+      else if (r.type === 'shop') shop += r.amount;
+      else if (r.type === 'inv') inv += r.amount;
+    });
+    const spend = diet + shop;
+    const totalOut = spend + inv;
+    const invRate = totalOut > 0 ? Math.round((inv / totalOut) * 100) : 0;
+
+    document.getElementById('sum-diet').innerText = '$' + diet.toLocaleString();
+    document.getElementById('sum-shop').innerText = '$' + shop.toLocaleString();
+    document.getElementById('sum-inv').innerText = '$' + inv.toLocaleString();
+    document.getElementById('sum-total-spend').innerText = '$' + spend.toLocaleString();
+    document.getElementById('inv-rate').innerText = invRate + '%';
+    if (totalOut > 0) {
+      document.getElementById('bar-diet').style.width = (diet / totalOut * 100) + '%';
+      document.getElementById('bar-shop').style.width = (shop / totalOut * 100) + '%';
+      document.getElementById('bar-inv').style.width = (inv / totalOut * 100) + '%';
+    }
+
+    const doneNut = state.dailyNutrients[d] || [];
+    document.getElementById('home-nutrients').innerHTML = NUTRIENTS.map(n =>
+      `<div class="nut-pill ${doneNut.includes(n) ? 'done' : ''}" onclick="toggleHomeNutrient('${n}')">${doneNut.includes(n) ? '✓ ' : ''}${n}</div>`
+    ).join('');
+
+    const todayRecs = state.records.filter(r => r.date === d);
+    const todaySpend = todayRecs.filter(r => r.type !== 'inv').reduce((s, r) => s + r.amount, 0);
+    const missingNut = NUTRIENTS.filter(n => !doneNut.includes(n));
+    document.getElementById('daily-summary-text').innerText =
+      `📅 ${d} 日總結\n• 今日實際花費：$${todaySpend.toLocaleString()}\n• 六大營養素已達成：${doneNut.length}/6（還缺：${missingNut.length ? missingNut.join('、') : '全部達標！'}）\n• 本月累計投資：$${inv.toLocaleString()}（投資率 ${invRate}%）`;
+
+    document.getElementById('recent-list').innerHTML = state.records.slice(0, 10).map(r => {
+      const icon = r.type === 'diet' ? '🍱' : r.type === 'shop' ? '🛍️' : '📈';
+      const splitTag = r.splitOther > 0 ? `<span class="tag tag-yellow">已扣代墊 $${r.splitOther}</span>` : '';
+      const gutTag = r.gut ? `<span class="tag tag-green">${r.gut}</span>` : '';
+      return `<div class="list-item">
+        <div style="display:flex; align-items:center; gap:10px;">
+          ${r.photo ? `<img src="${r.photo}" class="thumb-img" />` : `<span style="font-size:1.3rem;">${icon}</span>`}
+          <div>
+            <div style="font-size:0.9rem; font-weight:600;">${r.name}</div>
+            <div class="list-meta">${r.date} ${gutTag}${splitTag}</div>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-weight:700; color:${r.type==='inv'?'var(--green)':'var(--accent)'};">$${r.amount.toLocaleString()}</div>
+          <button class="del-btn" onclick="deleteRec(${r.id})">刪除</button>
+        </div>
+      </div>`;
+    }).join('') || '<div class="list-meta" style="text-align:center; padding:12px;">還沒有紀錄，點下方「➕ 記一筆」開始吧！</div>';
+
+    document.getElementById('body-log-list').innerHTML = state.bodyLogs.slice(0, 10).map(b =>
+      `<div class="list-item"><div><strong>${b.date}</strong><div class="list-meta">${b.workout || '無運動紀錄'}</div></div><strong style="color:var(--accent);">${b.weight ? b.weight + ' kg' : '-'}</strong></div>`
+    ).join('') || '<div class="list-meta" style="text-align:center; padding:10px;">尚無體重與運動紀錄</div>';
+
+    renderFormNutrients();
+    renderFoodDB();
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
